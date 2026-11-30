@@ -117,3 +117,18 @@ export const fetchSubstitutionEOs = (dispatch, mm, officerUuid, searchString, vi
     }),
   );
 };
+
+export const DEFAULT_LOCATION_TYPES = ["R", "D", "W", "V"];
+
+// Levels of the region and district fields of the user form in a tree made of `locationTypes`
+// (top first). A type absent from the tree has no level: its field is not shown. The district
+// falls back to the level under the top one when the list does not name it.
+export const userLocationLevels = (locationTypes) => {
+  const types = Array.isArray(locationTypes) && locationTypes.length ? locationTypes : DEFAULT_LOCATION_TYPES;
+  const regionIndex = types.indexOf("R");
+  const districtIndex = types.indexOf("D");
+  return {
+    regionLevel: regionIndex >= 0 ? regionIndex : null,
+    districtLevel: districtIndex >= 0 ? districtIndex : 1,
+  };
+};

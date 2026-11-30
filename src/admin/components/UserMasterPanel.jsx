@@ -21,6 +21,7 @@ import {
   ROWS_PER_PAGE_OPTIONS,
 } from "@openimis/fe-core";
 import { DEFAULT as CORE_DEFAULT } from "../../constants";
+import { DEFAULT_LOCATION_TYPES, userLocationLevels } from "../utils";
 import {
   CLAIM_ADMIN_USER_TYPE,
   ENROLMENT_OFFICER_USER_TYPE,
@@ -159,6 +160,13 @@ const UserMasterPanel = (props) => {
   // A user with no preference of their own follows the system-wide default, which is what
   // the Searcher falls back to as well, so the field shows it rather than an empty select.
   const configuredRowsPerPage = modulesManager.getConf("fe-core", "defaultRowsPerPage", CORE_DEFAULT.ROWS_PER_PAGE);
+
+  // The location pickers count levels from the top of the configured tree, which a deployment may
+  // start below the region: the level of each field is the position of its type in that list.
+  const { regionLevel, districtLevel } = userLocationLevels(
+    modulesManager.getConf("fe-location", "Location.types", DEFAULT_LOCATION_TYPES),
+  );
+  const hasRegionLevel = regionLevel !== null;
   const systemDefaultRowsPerPage = ROWS_PER_PAGE_OPTIONS.includes(configuredRowsPerPage)
     ? configuredRowsPerPage
     : CORE_DEFAULT.ROWS_PER_PAGE;
@@ -297,23 +305,25 @@ const UserMasterPanel = (props) => {
           onChange={(roles) => onEditedChanged({ ...edited, roles })}
         />
       </Grid>
-      <Grid size={2} className="item">
+      {hasRegionLevel && (
+        <Grid size={2} className="item">
+          <PublishedComponent
+            pubRef="location.LocationPicker"
+            locationLevel={regionLevel}
+            value={edited.region}
+            onChange={(region) => onEditedChanged({ ...edited, region })}
+            readOnly={readOnly}
+            multiple
+            withLabel
+            label={formatMessage("user.regions")}
+            restrictedOptions
+          />
+        </Grid>
+      )}
+      <Grid size={hasRegionLevel ? 4 : 6} className="item">
         <PublishedComponent
           pubRef="location.LocationPicker"
-          locationLevel={0}
-          value={edited.region}
-          onChange={(region) => onEditedChanged({ ...edited, region })}
-          readOnly={readOnly}
-          multiple
-          withLabel
-          label={formatMessage("user.regions")}
-          restrictedOptions
-        />
-      </Grid>
-      <Grid size={4} className="item">
-        <PublishedComponent
-          pubRef="location.LocationPicker"
-          locationLevel={1}
+          locationLevel={districtLevel}
           value={edited?.districts ?? []}
           onChange={(districts) => onEditedChanged({ ...edited, districts })}
           readOnly={readOnly}
